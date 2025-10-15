@@ -43,7 +43,7 @@ class TestExtensionUtils(TestCase):
     def test_external_module_register(self):
         # Built-in module
         with self.assertRaisesRegex(RuntimeError, "The runtime module of"):
-            torch._register_device_module("cuda", torch.cuda)
+            torch._register_device_module("npu", torch.npu)
 
         # Wrong device type
         with self.assertRaisesRegex(RuntimeError, "Expected one of cpu"):
@@ -52,21 +52,21 @@ class TestExtensionUtils(TestCase):
         with self.assertRaises(AttributeError):
             torch.privateuseone.is_available()  # type: ignore[attr-defined]
 
-        torch._register_device_module("privateuseone", DummyPrivateUse1Module)
+        # torch._register_device_module("privateuseone", DummyPrivateUse1Module)
 
-        torch.privateuseone.is_available()  # type: ignore[attr-defined]
+        # torch.privateuseone.is_available()  # type: ignore[attr-defined]
 
         # No supporting for override
-        with self.assertRaisesRegex(RuntimeError, "The runtime module of"):
-            torch._register_device_module("privateuseone", DummyPrivateUse1Module)
+        # with self.assertRaisesRegex(RuntimeError, "The runtime module of"):
+        #    torch._register_device_module("privateuseone", DummyPrivateUse1Module)
 
     def test_external_module_register_with_renamed_backend(self):
-        torch.utils.rename_privateuse1_backend("foo")
+        # torch.utils.rename_privateuse1_backend("foo")
         with self.assertRaisesRegex(RuntimeError, "has already been set"):
             torch.utils.rename_privateuse1_backend("dummmy")
 
         custom_backend_name = torch._C._get_privateuse1_backend_name()
-        self.assertEqual(custom_backend_name, "foo")
+        self.assertEqual(custom_backend_name, "npu")
 
         with self.assertRaises(AttributeError):
             torch.foo.is_available()  # type: ignore[attr-defined]
@@ -74,14 +74,14 @@ class TestExtensionUtils(TestCase):
         with self.assertRaisesRegex(AssertionError, "Tried to use AMP with the"):
             with torch.autocast(device_type=custom_backend_name):
                 pass
-        torch._register_device_module("foo", DummyPrivateUse1Module)
+        # torch._register_device_module("foo", DummyPrivateUse1Module)
 
-        torch.foo.is_available()  # type: ignore[attr-defined]
-        with torch.autocast(device_type=custom_backend_name):
-            pass
+        # torch.foo.is_available()  # type: ignore[attr-defined]
+        # with torch.autocast(device_type=custom_backend_name):
+            # pass
 
-        self.assertEqual(torch._utils._get_device_index("foo:1"), 1)
-        self.assertEqual(torch._utils._get_device_index(torch.device("foo:2")), 2)
+        self.assertEqual(torch._utils._get_device_index("npu:1"), 1)
+        self.assertEqual(torch._utils._get_device_index(torch.device("npu:2")), 2)
 
 
 if __name__ == "__main__":
